@@ -142,7 +142,7 @@ select{width:100%;background:var(--surface);border:2px solid var(--border);color
     <p>商品選択からコピーまで、フォー・ワークス専用に見やすく整理しました。</p>
     <div class="hero-stats">
       <div class="hero-stat"><span>カスタマー料</span><strong>¥15,400</strong></div>
-      <div class="hero-stat"><span>PVルール</span><strong>750単位</strong></div>
+      <div class="hero-stat"><span>PVルール</span><strong>750PV以上</strong></div>
     </div>
   </div>
   <button class="admin-gear" id="adminGear">⚙</button>
@@ -187,7 +187,7 @@ select{width:100%;background:var(--surface);border:2px solid var(--border);color
       <div id="productArea"></div>
       <div class="alert alert-danger" id="pvWarn">
         ⚠️ 〖ご確認ください〗<br>
-        <small>合計PVが750の倍数（750, 1500, 2250...）になるよう商品を選択してください。</small>
+        <small>合計PVが750以上になるよう商品を選択してください（750PV以上なら組み合わせは自由です）。</small>
       </div>
       <div class="alert alert-danger" id="mainWarn">
         ⚠️ 新規登録では「必須商品」から1点以上お選びください。
@@ -318,7 +318,7 @@ function pointValue(id){ return Math.max(0, parseFloat(document.getElementById(i
 function getPointTotal(){ return pointValue("point1")+pointValue("point2")+pointValue("point3"); }
 function updatePointCalc(){
   var pv=totalPV(), usd=totalUSD();
-  var valid=pv>0&&pv%750===0;
+  var valid=pv>=750;
   var shp=parseFloat(document.getElementById("countrySelect").value)/100;
   var due=valid ? usd+(usd*shp)+(hasCust()?CUSTOMER_FEE_USD:0) : 0;
   var pts=getPointTotal();
@@ -445,8 +445,7 @@ function recalc(){
   var shp=parseFloat(document.getElementById("countrySelect").value)/100;
   updateProductPrices(rate,shp);
   var pv=totalPV(), usd=totalUSD();
-  var valid=pv>0&&pv%750===0;
-  var sets=valid?pv/750:0;
+  var valid=pv>=750;
   document.getElementById("pvDisplay").textContent=pv.toLocaleString()+" PV";
   var bar=document.getElementById("pvBar");
   bar.style.width=Math.min(100,(pv/4500)*100)+"%";
@@ -454,13 +453,13 @@ function recalc(){
   if(pv===0){
     badge.className="rank-badge rk-none"; badge.textContent="—"; note.textContent="商品を選択してください"; bar.style.background="rgba(255,255,255,.3)";
   } else if(!valid){
-    badge.className="rank-badge rk-none"; badge.textContent="？"; note.textContent="750PVの倍数になるよう調整してください"; bar.style.background="rgba(239,68,68,.7)";
-  } else if(sets>=6){
-    badge.className="rank-badge rk-p5"; badge.textContent="P5"; note.textContent=sets+"セット分 / "+pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
-  } else if(sets>=2){
-    badge.className="rank-badge rk-p4"; badge.textContent="P4"; note.textContent=sets+"セット分 / "+pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
+    badge.className="rank-badge rk-none"; badge.textContent="？"; note.textContent="750PV以上になるよう調整してください"; bar.style.background="rgba(239,68,68,.7)";
+  } else if(pv>=4500){
+    badge.className="rank-badge rk-p5"; badge.textContent="P5"; note.textContent=pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
+  } else if(pv>=1500){
+    badge.className="rank-badge rk-p4"; badge.textContent="P4"; note.textContent=pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
   } else {
-    badge.className="rank-badge rk-p3"; badge.textContent="P3"; note.textContent=sets+"セット分 / "+pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
+    badge.className="rank-badge rk-p3"; badge.textContent="P3"; note.textContent=pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
   }
   document.getElementById("pvWarn").className="alert alert-danger"+((!valid&&pv>0)?" show":"");
   document.getElementById("mainWarn").className="alert alert-danger"+((isNew()&&pv>0&&!hasMain())?" show":"");
@@ -500,9 +499,8 @@ function genCopyText(){
   var rate=parseFloat(document.getElementById("exchangeRate").value)||170;
   var shp=parseFloat(document.getElementById("countrySelect").value)/100;
   var pv=totalPV(), usd=totalUSD();
-  if(!(pv>0&&pv%750===0)) return null;
-  var sets=pv/750;
-  var rank=sets>=6?"P5":sets>=2?"P4":"P3";
+  if(!(pv>=750)) return null;
+  var rank=pv>=4500?"P5":pv>=1500?"P4":"P3";
   var tl={"new":"新規登録","new-base":"新規登録（ベースセンター）","add":"追加登録（アップグレード）"};
   var d=new Date();
   var ds=d.getFullYear()+"/"+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1)+"/"+(d.getDate()<10?"0":"")+d.getDate();
@@ -514,7 +512,7 @@ function genCopyText(){
   for(var i=0;i<ALL.length;i++){
     if(qty[ALL[i].id]>0){
       var lu=ALL[i].price*qty[ALL[i].id];
-      lines+="  "+ALL[i].name+" x"+qty[ALL[i].id]+" $"+lu.toLocaleString()+" ("+String.fromCharCode(170)+Math.round(lu*rate).toLocaleString()+")\n";
+      lines+="  "+ALL[i].name+" x"+qty[ALL[i].id]+" $"+lu.toLocaleString()+" ("+String.fromCharCode(165)+Math.round(lu*rate).toLocaleString()+")\n";
     }
   }
   var sep="────────────────────────";
@@ -524,9 +522,9 @@ function genCopyText(){
   t+="ランク: "+rank+" / 発送先: "+country+"\n\n";
   t+="[選択商品]\n"+lines+"\n";
   t+="[料金内訳]\n";
-  t+="商品代金    $"+usd.toLocaleString()+" ("+String.fromCharCode(170)+Math.round(usd*rate).toLocaleString()+")\n";
-  if(hasCust()) t+="カスタマー料 $"+cusd+" ("+String.fromCharCode(170)+cjpy.toLocaleString()+")\n";
-  t+="送料("+Math.round(shp*100)+"%) $"+Math.round(shipUSD).toLocaleString()+" ("+String.fromCharCode(170)+Math.round(shipUSD*rate).toLocaleString()+")\n";
+  t+="商品代金    $"+usd.toLocaleString()+" ("+String.fromCharCode(165)+Math.round(usd*rate).toLocaleString()+")\n";
+  if(hasCust()) t+="カスタマー料 $"+cusd+" ("+String.fromCharCode(165)+cjpy.toLocaleString()+")\n";
+  t+="送料("+Math.round(shp*100)+"%) $"+Math.round(shipUSD).toLocaleString()+" ("+String.fromCharCode(165)+Math.round(shipUSD*rate).toLocaleString()+")\n";
   var pts=getPointTotal();
   if(pts>0){
     t+="\n[ポイント払い用計算]\n";
@@ -534,7 +532,7 @@ function genCopyText(){
     t+="お支払い予定金額数 $"+Math.max(0,Math.round(grand-pts)).toLocaleString()+"\n";
   }
   t+=sep+"\n";
-  t+="合計 $"+Math.round(grand).toLocaleString()+" ("+String.fromCharCode(170)+Math.round(grandJpy).toLocaleString()+")";
+  t+="合計 $"+Math.round(grand).toLocaleString()+" ("+String.fromCharCode(165)+Math.round(grandJpy).toLocaleString()+")";
   return t;
 }
 
