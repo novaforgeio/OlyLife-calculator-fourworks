@@ -297,8 +297,8 @@ var ALL = MAIN.concat(SUB);
 var CUSTOMER_FEE_USD = 100;
 var CUSTOMER_FEE_JPY = 15400;
 var TYPE_INFO = {
-  "new":      "📋 新規登録：商品代金＋カスタマー料＋送料がかかります。「必須商品」から1点を必ずお選びください。",
-  "new-base": "📋 新規登録（ベースセンター）：すでに会員登録済みの方がベースセンターを開設する登録です。商品代金＋カスタマー料＋送料がかかります。商品の制限はありません。",
+  "new":      "📋 新規登録：商品代金＋カスタマー料＋送料がかかります。750PV以上なら商品の組み合わせは自由です。",
+  "new-base": "📋 新規登録（ベースセンター）：すでに会員登録済みの方がベースセンターを開設する登録です。商品代金＋カスタマー料＋送料がかかります。750PV以上なら商品の組み合わせは自由です。",
   "add":      "📋 追加登録（アップグレード）：商品代金＋送料のみです。カスタマー料はかかりません。商品の制限もありません。"
 };
 var qty = {};
@@ -315,7 +315,7 @@ document.getElementById("adminGear").addEventListener("click", function(){
 document.getElementById("exchangeRate").addEventListener("input", recalc);
 for (var pi=1; pi<=3; pi++) document.getElementById("point"+pi).addEventListener("input", refreshPointCalc);
 
-function isNew(){ return curType==="new"; }
+function isNew(){ return false; } // 2026-12 組み合わせ自由化（必須商品の縛りなし）
 function hasCust(){ return curType==="new"||curType==="new-base"; }
 function totalPV(){ var s=0; for(var i=0;i<ALL.length;i++) s+=ALL[i].pv*qty[ALL[i].id]; return s; }
 function totalUSD(){ var s=0; for(var i=0;i<ALL.length;i++) s+=ALL[i].price*qty[ALL[i].id]; return s; }
