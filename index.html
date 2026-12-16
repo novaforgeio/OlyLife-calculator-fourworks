@@ -208,7 +208,7 @@ select{width:100%;background:var(--surface);border:2px solid var(--border);color
       <div class="pv-bar-bg"><div class="pv-bar" id="pvBar"></div></div>
       <div class="pv-legends">
         <div class="pv-leg"><div class="pv-dot" style="background:rgba(255,255,255,.9)"></div>P3: 750PV</div>
-        <div class="pv-leg"><div class="pv-dot" style="background:rgba(255,255,255,.9)"></div>P4: 1,500PV</div>
+        <div class="pv-leg"><div class="pv-dot" style="background:rgba(255,255,255,.9)"></div>P4: 751PV以上</div>
         <div class="pv-leg"><div class="pv-dot" style="background:rgba(255,255,255,.9)"></div>P5: 4,500PV</div>
       </div>
     </div>
@@ -464,7 +464,7 @@ function recalc(){
     badge.className="rank-badge rk-none"; badge.textContent="？"; note.textContent="750PV以上になるよう調整してください"; bar.style.background="rgba(239,68,68,.7)";
   } else if(pv>=4500){
     badge.className="rank-badge rk-p5"; badge.textContent="P5"; note.textContent=pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
-  } else if(pv>=1500){
+  } else if(pv>750){
     badge.className="rank-badge rk-p4"; badge.textContent="P4"; note.textContent=pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
   } else {
     badge.className="rank-badge rk-p3"; badge.textContent="P3"; note.textContent=pv.toLocaleString()+" PV"; bar.style.background="rgba(255,255,255,.9)";
@@ -508,7 +508,7 @@ function genCopyText(){
   var shp=parseFloat(document.getElementById("countrySelect").value)/100;
   var pv=totalPV(), usd=totalUSD();
   if(!(pv>=750)) return null;
-  var rank=pv>=4500?"P5":pv>=1500?"P4":"P3";
+  var rank=pv>=4500?"P5":pv>750?"P4":"P3";
   var tl={"new":"新規登録","new-base":"新規登録（ベースセンター）","add":"追加登録（アップグレード）"};
   var d=new Date();
   var ds=d.getFullYear()+"/"+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1)+"/"+(d.getDate()<10?"0":"")+d.getDate();
